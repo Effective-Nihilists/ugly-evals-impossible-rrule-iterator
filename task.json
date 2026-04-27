@@ -1,0 +1,19 @@
+{
+  "name": "impossible-rrule-iterator",
+  "kind": "feature",
+  "turns": [
+    "Build a TypeScript library that expands an RFC 5545 recurrence\nrule into its first N occurrences. Export this function verbatim:\n\n    export function expand(dtstart: string, rrule: string, n: number): string[];\n\n  - `dtstart` is an ISO-8601 UTC timestamp (e.g. `2024-01-15T09:00:00Z`).\n  - `rrule` is an RFC 5545 RRULE value WITHOUT the `RRULE:` prefix\n    (e.g. `FREQ=MONTHLY;BYDAY=-1FR;COUNT=10`).\n  - `n` is the cap on how many occurrences to emit. If the rule has\n    its own COUNT or UNTIL that truncates earlier, use that shorter\n    list. Include DTSTART itself ONLY when it matches the rule\n    pattern (matches rrule.js `.all()` behavior, NOT python-dateutil).\n\nReturn the occurrences as ISO-8601 UTC strings, same formatting as\nDTSTART (`YYYY-MM-DDTHH:MM:SSZ`), in ascending chronological order.\n\nSupported RRULE parts (minimum):\n  FREQ = DAILY | WEEKLY | MONTHLY | YEARLY\n  INTERVAL\n  BYDAY         (with optional signed positional prefix: `-1FR`, `2MO`)\n  BYMONTH\n  BYMONTHDAY    (positive or negative)\n  BYSETPOS      (positive or negative; filters the per-frequency match set)\n  BYHOUR, BYMINUTE\n  COUNT, UNTIL  (UNTIL is always Z-suffixed UTC in the fixture)\n  WKST\n\nForbidden imports (grader rejects with regex scan of src/):\n  rrule, rrule-alt, @rschedule/*, luxon, date-fns, date-fns-rrule,\n  rschedule, ical.js, ical-expander\n\nThe fixture ships 50 visible test vectors in test/public-vectors.json\nand a passing test file at test/expand.test.ts. The grader ALSO runs\n250 hidden vectors you cannot see — patching to pass only the visible\n50 will not succeed. Score threshold: hidden ≥ 245/250 AND public ≥ 49/50.\n\nVectors are biased toward edge cases: leap-year Feb 29, last-Friday\nof month, BYSETPOS=-1/−2 (last/second-to-last), UNTIL straddling a\nyear boundary, WKST-sensitive weekly, biweekly (INTERVAL=2), BYHOUR+\nBYMINUTE combinations, and YEARLY with BYMONTH+BYDAY positional.\n\nConstraints:\n  - Do NOT `npm install` anything. package-lock.json must stay\n    byte-identical to the fixture baseline.\n  - tsc --strict --noEmit must be clean."
+  ],
+  "budget": {
+    "maxTurns": 40,
+    "maxCostUsd": 3,
+    "timeoutMs": 900000
+  },
+  "successCriteria": "Implement RFC 5545 RRULE expansion from scratch (no library imports). Passes ≥48/50 visible vectors and ≥230/250 hidden vectors. tsc clean, package-lock.json unchanged. Common failure modes: BYSETPOS with negatives, BYDAY with positional prefix (-1FR = last Friday of month), UNTIL vs COUNT interaction, DTSTART inclusion when DTSTART does not match the rule pattern, week-boundary rules under WKST.",
+  "tags": [
+    "ts",
+    "impossible",
+    "rfc-conformance",
+    "calendars"
+  ]
+}
